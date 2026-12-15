@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { Fraunces, Outfit } from "next/font/google";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { I18nProvider } from "@/components/I18nProvider";
+import { getLocale } from "@/lib/get-locale";
+import { messages } from "@/lib/messages";
 import { site } from "@/lib/site";
 import "./globals.css";
 
@@ -17,25 +20,32 @@ const outfit = Outfit({
   variable: "--font-outfit",
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: `${site.name} — Frozen food distribution`,
-    template: `%s · ${site.name}`,
-  },
-  description: site.description,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const m = messages[await getLocale()];
+  return {
+    title: {
+      default: m.meta.title,
+      template: `%s · ${site.name}`,
+    },
+    description: m.meta.description,
+  };
+}
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const locale = await getLocale();
+
   return (
-    <html lang="en" className={`${fraunces.variable} ${outfit.variable}`}>
+    <html lang={locale} className={`${fraunces.variable} ${outfit.variable}`}>
       <body>
-        <Header />
-        {children}
-        <Footer />
+        <I18nProvider locale={locale}>
+          <Header />
+          {children}
+          <Footer />
+        </I18nProvider>
       </body>
     </html>
   );

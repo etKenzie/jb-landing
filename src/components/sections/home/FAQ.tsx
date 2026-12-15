@@ -3,49 +3,23 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
+import { useI18n } from "@/components/I18nProvider";
 import SectionHeading from "@/components/SectionHeading";
-
-const faqs = [
-  {
-    question: "Who do you supply?",
-    answer:
-      "Restaurants, hotels, caterers, and retailers that buy frozen food by the carton. Household orders are not the focus.",
-  },
-  {
-    question: "What is the minimum order?",
-    answer:
-      "The starter rule is one carton per SKU. We confirm the real minimum with you on the first order.",
-  },
-  {
-    question: "How cold is the delivery?",
-    answer:
-      "Product is held and delivered at -18°C. It should go into your walk-in still frozen.",
-  },
-  {
-    question: "Which areas do you cover?",
-    answer:
-      "The first route covers Jakarta, Bekasi, Tangerang, Depok, and Bandung. Ask us if your outlet sits just outside that list.",
-  },
-  {
-    question: "Can I request an item that is not listed?",
-    answer:
-      "Yes. Use the contact form and name the product. The catalog on this site is starter data, not the full warehouse.",
-  },
-];
 
 export default function FAQ() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const { m } = useI18n();
 
   return (
     <section className="py-20">
       <div className="mx-auto max-w-3xl px-6">
         <SectionHeading
-          eyebrow="Questions"
-          title="Before you place the first order."
+          eyebrow={m.faq.eyebrow}
+          title={m.faq.title}
           align="center"
         />
         <div className="mt-10 divide-y divide-line rounded-3xl border border-line bg-frost">
-          {faqs.map((item, index) => {
+          {m.faq.items.map((item, index) => {
             const open = openIndex === index;
             return (
               <div key={item.question}>

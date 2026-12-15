@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
+import { getLocale } from "@/lib/get-locale";
+import { messages } from "@/lib/messages";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -11,6 +13,8 @@ function escapeHtml(value: string) {
 }
 
 export async function POST(req: Request) {
+  const errors = messages[await getLocale()].errors;
+
   try {
     const body = await req.json();
     const name = String(body.name ?? "").trim();
@@ -22,14 +26,14 @@ export async function POST(req: Request) {
 
     if (!name || !email || !message || !emailPattern.test(email)) {
       return NextResponse.json(
-        { error: "Name, a valid email, and a message are required." },
+        { error: errors.required },
         { status: 400 }
       );
     }
 
     if (name.length > 120 || message.length > 4000) {
       return NextResponse.json(
-        { error: "That message is too long." },
+        { error: errors.tooLong },
         { status: 400 }
       );
     }
@@ -70,7 +74,7 @@ export async function POST(req: Request) {
   } catch (error) {
     console.error("Failed to send contact email:", error);
     return NextResponse.json(
-      { error: "Failed to send message. Please try again." },
+      { error: errors.failed },
       { status: 500 }
     );
   }
